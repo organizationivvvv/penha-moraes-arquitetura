@@ -315,6 +315,11 @@ function findRankPerformanceIn(rtArr) {
   return {pos: idx+1, total: sorted.length};
 }
 
+function penhaRaw(arr) {
+  var found = arr.find(function(d){ return d.p === 'Penha Moraes'; });
+  return found ? found.v : 0;
+}
+
 function bestFirst(arr) { return arr.filter(function(d){return visiblePlayers[d.p];}).sort(function(a,b){return b.v-a.v;}); }
 
 function formatBigNumber(n) {
@@ -329,16 +334,16 @@ function render() {
   var seo = DATA.seo;
 
   // -- KPIs --
-  var topIG = so.ig.filter(function(d){return visiblePlayers[d.p];}).sort(function(a,b){return b.v-a.v;})[0];
-  var topYT = so.yt.filter(function(d){return visiblePlayers[d.p];}).sort(function(a,b){return b.v-a.v;})[0];
-  var topTP = seo.touchpoints.filter(function(d){return visiblePlayers[d.p];}).sort(function(a,b){return b.r-a.r;})[0];
-  var topSEO = seo.seo.filter(function(d){return visiblePlayers[d.p];}).sort(function(a,b){return b.v-a.v;})[0];
+  var pmIG = penhaRaw(so.ig);
+  var pmYT = penhaRaw(so.yt);
+  var pmTP = findRankPerformanceIn(seo.touchpoints);
+  var pmSEO = penhaRaw(seo.seo);
 
   document.getElementById('kpiStrip').innerHTML =
-    '<div class="kpi blue stagger-1"><div class="ico bl"><svg viewBox="0 0 22 22" fill="none"><rect x="2" y="2" width="18" height="18" rx="5" stroke="currentColor" stroke-width="1.4"/><circle cx="11" cy="11" r="3.5" stroke="currentColor" stroke-width="1.1"/><circle cx="16" cy="6" r="1" fill="currentColor"/></svg></div><div class="bd"><div class="lb">Top Instagram</div><div class="vl">'+(topIG?topIG.p:'—')+'</div><div class="sb">'+(topIG?'Performance '+topIG.v.toFixed(1):'Nenhum player visível')+'</div></div></div>'+
-    '<div class="kpi amber stagger-2"><div class="ico am"><svg viewBox="0 0 22 22" fill="none"><path d="M11 3L15 8H7L11 3Z" fill="currentColor"/><rect x="5" y="9" width="12" height="8" rx="2" stroke="currentColor" stroke-width="1.2"/></svg></div><div class="bd"><div class="lb">Top YouTube</div><div class="vl">'+(topYT?topYT.p:'—')+'</div><div class="sb">'+(topYT?formatBigNumber(topYT.v)+' inscritos':'')+'</div></div></div>'+
-    '<div class="kpi green stagger-3"><div class="ico gr"><svg viewBox="0 0 22 22" fill="none"><rect x="3" y="3" width="16" height="16" rx="3" stroke="currentColor" stroke-width="1.2"/><line x1="7" y1="13" x2="10" y2="16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><line x1="10" y1="16" x2="15" y2="9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></div><div class="bd"><div class="lb">Melhor Posição Geral</div><div class="vl">'+(topTP?topTP.p:'—')+'</div><div class="sb">'+(topTP?topTP.r+' touchpoints':'')+'</div></div></div>'+
-    '<div class="kpi red stagger-4"><div class="ico rd"><svg viewBox="0 0 20 20" fill="none" width="20" height="20"><text x="10" y="14" text-anchor="middle" fill="currentColor" font-size="8" font-weight="700">%</text></svg></div><div class="bd"><div class="lb">Top SEO</div><div class="vl">'+(topSEO?topSEO.p:'—')+'</div><div class="sb">'+(topSEO?'Score '+topSEO.v:'')+'</div></div></div>';
+    '<div class="kpi blue stagger-1"><div class="ico bl"><svg viewBox="0 0 22 22" fill="none"><rect x="2" y="2" width="18" height="18" rx="5" stroke="currentColor" stroke-width="1.4"/><circle cx="11" cy="11" r="3.5" stroke="currentColor" stroke-width="1.1"/><circle cx="16" cy="6" r="1" fill="currentColor"/></svg></div><div class="bd"><div class="lb">Penha Moraes — Instagram</div><div class="vl">'+pmIG.toFixed(1)+'</div><div class="sb">Performance de engajamento</div></div></div>'+
+    '<div class="kpi amber stagger-2"><div class="ico am"><svg viewBox="0 0 22 22" fill="none"><path d="M11 3L15 8H7L11 3Z" fill="currentColor"/><rect x="5" y="9" width="12" height="8" rx="2" stroke="currentColor" stroke-width="1.2"/></svg></div><div class="bd"><div class="lb">Penha Moraes — YouTube</div><div class="vl">'+formatBigNumber(pmYT)+'</div><div class="sb">inscritos</div></div></div>'+
+    '<div class="kpi green stagger-3"><div class="ico gr"><svg viewBox="0 0 22 22" fill="none"><rect x="3" y="3" width="16" height="16" rx="3" stroke="currentColor" stroke-width="1.2"/><line x1="7" y1="13" x2="10" y2="16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><line x1="10" y1="16" x2="15" y2="9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></div><div class="bd"><div class="lb">Penha Moraes — Posição Geral</div><div class="vl">'+pmTP.pos+'º</div><div class="sb">de '+pmTP.total+' players</div></div></div>'+
+    '<div class="kpi red stagger-4"><div class="ico rd"><svg viewBox="0 0 20 20" fill="none" width="20" height="20"><text x="10" y="14" text-anchor="middle" fill="currentColor" font-size="8" font-weight="700">%</text></svg></div><div class="bd"><div class="lb">Penha Moraes — SEO</div><div class="vl">'+pmSEO+'</div><div class="sb">score Woorank</div></div></div>';
 
   // -- Penha Moraes position cards --
   var igP = posRaw(so.ig), fbP = posRaw(so.fb), liP = posRaw(so.li), ytP = posRaw(so.yt), tkP = posRaw(so.tk), seP = posRaw(seo.seo), gmnP = posRaw(so.gmn), tpP = findRankPerformanceIn(seo.touchpoints);
